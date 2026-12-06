@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">Nova Player</string>
 
-    <color name="nova_bg_dark">#FF0F1014</color>
-    <color name="nova_bg_light">#FFFBF8F6</color>
-    <color name="nova_accent">#FFFF6B3D</color>
-    <color name="ic_launcher_background">#FF15161C</color>
+    <color name="nova_bg_dark">#FF101410</color>
+    <color name="nova_bg_light">#FFF6F8F2</color>
+    <color name="nova_accent">#FF9BD56D</color>
+    <color name="ic_launcher_background">#FF101410</color>
 
     <style name="Theme.Nova" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/nova_bg_light</item>

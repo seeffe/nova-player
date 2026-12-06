@@ -26,50 +26,65 @@ object ThemeState {
     }
 }
 
-val Accent = Color(0xFFFF6B3D)
+// Palette shared with «Тарелка»: dark green-black surfaces, lime accent.
+val Accent = Color(0xFF9BD56D)
+val AccentInk = Color(0xFF0F1A08)
+val AccentSoft = Color(0xFF1F3318)
+val Muted = Color(0xFF8D9A8A)
+val Warn = Color(0xFFE3B45C)
+val Bad = Color(0xFFF07A6A)
 
 private val DarkColors = darkColorScheme(
     primary = Accent,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF5C2414),
-    onPrimaryContainer = Color(0xFFFFDBCF),
-    secondary = Color(0xFFFFB59D),
-    onSecondary = Color(0xFF3B0D00),
-    secondaryContainer = Color(0xFF3A2A25),
-    onSecondaryContainer = Color(0xFFFFDBCF),
-    tertiary = Color(0xFFFFC66B),
-    background = Color(0xFF0F1014),
-    onBackground = Color(0xFFE6E1E5),
-    surface = Color(0xFF0F1014),
-    onSurface = Color(0xFFE6E1E5),
-    surfaceVariant = Color(0xFF26282F),
-    onSurfaceVariant = Color(0xFFC3C6CF),
-    surfaceContainerLowest = Color(0xFF0A0B0E),
-    surfaceContainerLow = Color(0xFF15161B),
-    surfaceContainer = Color(0xFF191A20),
-    surfaceContainerHigh = Color(0xFF202128),
-    surfaceContainerHighest = Color(0xFF2A2C33),
-    outline = Color(0xFF5B5E66),
-    outlineVariant = Color(0xFF34363D),
+    onPrimary = AccentInk,
+    primaryContainer = AccentSoft,
+    onPrimaryContainer = Color(0xFFCFEFB4),
+    secondary = Color(0xFF7FCFB4),
+    onSecondary = Color(0xFF06231A),
+    secondaryContainer = Color(0xFF1A2C16),
+    onSecondaryContainer = Color(0xFFCFEFB4),
+    tertiary = Warn,
+    onTertiary = Color(0xFF2A1C00),
+    error = Bad,
+    onError = Color(0xFF2C1714),
+    errorContainer = Color(0xFF2C1714),
+    onErrorContainer = Color(0xFFFFD9D3),
+    background = Color(0xFF101410),
+    onBackground = Color(0xFFE4EBE0),
+    surface = Color(0xFF101410),
+    onSurface = Color(0xFFE4EBE0),
+    surfaceVariant = Color(0xFF1E261E),
+    onSurfaceVariant = Muted,
+    surfaceContainerLowest = Color(0xFF0B0E0B),
+    surfaceContainerLow = Color(0xFF141914),
+    surfaceContainer = Color(0xFF171D17),
+    surfaceContainerHigh = Color(0xFF1E261E),
+    surfaceContainerHighest = Color(0xFF253025),
+    surfaceTint = Accent,
+    outline = Color(0xFF3B4A3B),
+    outlineVariant = Color(0xFF2A352A),
+    inverseSurface = Color(0xFFE4EBE0),
+    inverseOnSurface = Color(0xFF171D17),
+    inversePrimary = Color(0xFF3F6B22),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFFE2522A),
+    primary = Color(0xFF3F6B22),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBCF),
-    onPrimaryContainer = Color(0xFF3B0D00),
-    secondary = Color(0xFF77574C),
-    secondaryContainer = Color(0xFFFFDBCF),
-    onSecondaryContainer = Color(0xFF2C160E),
-    background = Color(0xFFFBF8F6),
-    surface = Color(0xFFFBF8F6),
-    surfaceVariant = Color(0xFFF1E5E0),
-    onSurfaceVariant = Color(0xFF53433E),
+    primaryContainer = Color(0xFFCFEFB4),
+    onPrimaryContainer = Color(0xFF0F1A08),
+    secondary = Color(0xFF2F6B57),
+    secondaryContainer = Color(0xFFD6EEDF),
+    onSecondaryContainer = Color(0xFF06231A),
+    background = Color(0xFFF6F8F2),
+    surface = Color(0xFFF6F8F2),
+    surfaceVariant = Color(0xFFE2E9DC),
+    onSurfaceVariant = Color(0xFF44513F),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF7F1EE),
-    surfaceContainer = Color(0xFFF2ECE9),
-    surfaceContainerHigh = Color(0xFFECE6E3),
-    surfaceContainerHighest = Color(0xFFE6E0DD),
+    surfaceContainerLow = Color(0xFFF0F4EB),
+    surfaceContainer = Color(0xFFEAF0E5),
+    surfaceContainerHigh = Color(0xFFE4EBDF),
+    surfaceContainerHighest = Color(0xFFDEE5D9),
 )
 
 @Composable

@@ -161,6 +161,7 @@ object PlayerHolder {
             val item = player.currentMediaItem ?: return
             val q = item.localConfiguration?.tag as? QueueItem
             lastId = item.mediaId
+            lastIsBook = q?.bookId != null
             lastTitle = player.mediaMetadata.title?.toString() ?: q?.title ?: lastTitle
             val d = player.duration
             if (d != C.TIME_UNSET && d > 0) lastDuration = d
@@ -173,7 +174,7 @@ object PlayerHolder {
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
                 markFinished()
             }
-            if (mediaItem != null && Prefs.resume &&
+            if (mediaItem != null && Prefs.resume && !isBook(mediaItem) &&
                 (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK)
             ) {
                 val e = PlaybackHistory.get(mediaItem.mediaId)
@@ -221,7 +222,12 @@ object PlayerHolder {
         }
     }
 
+    fun isBook(item: MediaItem?): Boolean = (item?.localConfiguration?.tag as? QueueItem)?.bookId != null
+
+    private var lastIsBook = false
+
     private fun markFinished() {
+        if (lastIsBook) return
         val id = lastId ?: return
         if (lastDuration > 0) PlaybackHistory.update(id, lastTitle, lastDuration, lastDuration, lastIsVideo)
     }
@@ -230,6 +236,7 @@ object PlayerHolder {
         val p = player ?: return
         val item = p.currentMediaItem ?: return
         if (p.isCurrentMediaItemLive) return
+        if (isBook(item)) return
         val d = p.duration
         if (d == C.TIME_UNSET || d <= 0) return
         val q = item.localConfiguration?.tag as? QueueItem
@@ -268,6 +275,10 @@ object PlayerHolder {
             val target = player ?: p
             target.setMediaItems(mediaItems, idx, startPos)
             target.playbackParameters = PlaybackParameters.DEFAULT
+            target.skipSilenceEnabled = false
+            target.setAudioAttributes(
+                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true
+            )
             target.shuffleModeEnabled = false
             target.prepare()
             target.playWhenReady = true

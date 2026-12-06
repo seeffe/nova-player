@@ -177,6 +177,18 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Audiobooks have their own screen in the library: redirect notification / mini player taps there.
+        val bookId = BookPlayer.bookId.value
+        if (bookId != null && (intent?.action == null || intent?.action == Intent.ACTION_MAIN)) {
+            keepAliveOnFinish = true
+            startActivity(
+                Intent(this, com.nova.player.ui.MainActivity::class.java)
+                    .putExtra(com.nova.player.ui.MainActivity.EXTRA_BOOK, bookId)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+            finish()
+            return
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 28) {

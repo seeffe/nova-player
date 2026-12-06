@@ -35,8 +35,8 @@ object Prefs {
     }
 
     // Appearance
-    var theme by int("theme", 0) // 0 system, 1 dark, 2 light
-    var dynamicColor by bool("dynamic", false)
+    var theme by int("theme", 1) // 0 system, 1 dark, 2 light
+    var dynamicColor by bool("dynamic2", false)
 
     // Playback
     var decoderMode by int("decoder", 0) // 0 HW (+FFmpeg fallback), 1 HW+ (FFmpeg audio first), 2 SW
@@ -82,6 +82,28 @@ object Prefs {
     var eqBands by string("eq_bands", "")
     var bassStrength by int("bass", 0)
     var virtStrength by int("virt", 0)
+
+    // Library sources (folders / files picked by the user)
+    var sourcesJson by string("sources", "[]")
+    var musicOnlySources by bool("music_only_src", false)
+
+    // Audiobooks
+    var bookSkipBack by int("b_back", 30)
+    var bookSkipFwd by int("b_fwd", 30)
+    var bookDefaultSpeed by float("b_speed", 1f)
+    var bookSkipSilence by bool("b_silence", false)
+    var bookBoost by float("b_boost", 0f)
+    var bookAutoRewind by bool("b_autorew", true)
+    var bookSleepMinutes by int("b_sleep_min", 20)
+    var bookShake by bool("b_shake", true)
+    var bookFade by bool("b_fade", true)
+    var bookNightSleep by bool("b_night", false)
+    var bookNightFrom by int("b_night_from", 22)
+    var bookNightTo by int("b_night_to", 6)
+    var bookFilter by int("b_filter", 0) // 0 all, 1 listening, 2 new, 3 finished
+    var bookSort by int("b_sort", 0) // 0 recent, 1 title, 2 author, 3 progress
+    var lastBookId by string("b_last", "")
+    var bookGrid by bool("b_grid", false)
 
     var recentUrls: List<String>
         get() = (sp.getString("urls", "") ?: "").split('\n').filter { it.isNotBlank() }

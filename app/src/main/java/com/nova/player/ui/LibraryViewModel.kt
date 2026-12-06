@@ -30,6 +30,8 @@ sealed interface Route {
     data object Home : Route
     data class FolderRoute(val id: String, val name: String) : Route
     data object Settings : Route
+    data object Sources : Route
+    data class BookRoute(val id: String) : Route
 }
 
 class LibraryViewModel(app: Application) : AndroidViewModel(app) {
@@ -81,7 +83,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             val ctx = getApplication<Application>()
             val (v, a) = withContext(Dispatchers.IO) {
                 val v = runCatching { MediaRepository.loadVideos(ctx) }.getOrDefault(emptyList())
-                val a = runCatching { MediaRepository.loadAudio(ctx) }.getOrDefault(emptyList())
+                val a = runCatching {
+                    if (Prefs.musicOnlySources && com.nova.player.data.SourceStore.music().isNotEmpty()) MediaRepository.loadAudioFromSources(ctx)
+                    else MediaRepository.loadAudio(ctx)
+                }.getOrDefault(emptyList())
                 v to a
             }
             _videos.value = v
@@ -90,6 +95,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             loadedOnce = true
             registerObserver()
         }
+    }
+
+    fun sourcesChanged(books: Boolean) {
+        if (books) com.nova.player.data.BookStore.rescan()
+        else refresh(silent = true)
     }
 
     fun refreshIfNeeded() {

@@ -761,7 +761,7 @@ private fun ErrorCard(a: PlayerActivity, message: String) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = Color(0xFF1C1D22),
+            color = Color(0xFF171D17),
             contentColor = Color.White,
             modifier = Modifier.widthIn(max = 440.dp).padding(24.dp),
         ) {
@@ -803,7 +803,7 @@ private fun AudioArt(st: PlayerState) {
                     Modifier
                         .size(side)
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xFF26282F)),
+                        .background(Color(0xFF1E261E)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Rounded.MusicNote, null, Modifier.size(side * 0.4f), tint = Color.White.copy(alpha = 0.3f))

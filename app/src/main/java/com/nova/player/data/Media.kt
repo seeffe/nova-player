@@ -46,11 +46,51 @@ data class Audio(
     val size: Long,
     val dateAdded: Long,
     val path: String?,
+    val fromSaf: Boolean = false,
 ) {
-    val artUri: Uri get() = ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), albumId)
+    val artUri: Uri? get() = if (albumId > 0) ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), albumId) else null
+}
+
+/** Stable 64-bit id for things that have no MediaStore id (FNV-1a). */
+fun stableId(s: String): Long {
+    var h = -0x340d631b7bdddcdbL
+    for (c in s) {
+        h = h xor c.code.toLong()
+        h *= 0x100000001b3L
+    }
+    return h
 }
 
 object MediaRepository {
+
+    /** Music from the folders / files the user picked (Storage Access Framework). */
+    fun loadAudioFromSources(context: Context): List<Audio> {
+        val sources = SourceStore.music()
+        if (sources.isEmpty()) return emptyList()
+        val index = AudioMeta.storeIndex(context)
+        val docs = sources.flatMap { s ->
+            if (s.kind.isFolder) Saf.walk(context, Uri.parse(s.uris[0])).filter { it.isAudio }
+            else s.uris.mapNotNull { Saf.describe(context, Uri.parse(it)) }
+        }.distinctBy { it.uri.toString() }
+        val out = docs.map { f ->
+            val m = AudioMeta.get(context, f, index)
+            Audio(
+                id = stableId(f.uri.toString()),
+                uri = f.uri,
+                title = m.title ?: f.name.substringBeforeLast('.'),
+                artist = m.artist ?: "Неизвестный исполнитель",
+                album = m.album ?: f.dirs.lastOrNull().orEmpty(),
+                albumId = m.albumId,
+                duration = m.duration,
+                size = f.size,
+                dateAdded = f.modified / 1000,
+                path = f.path,
+                fromSaf = true,
+            )
+        }
+        AudioMeta.flush(context)
+        return out
+    }
 
     private fun videoCollection(): Uri =
         if (Build.VERSION.SDK_INT >= 29) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)

@@ -56,7 +56,7 @@ import com.nova.player.util.speedLabel
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onSources: () -> Unit = {}) {
     val ctx = LocalContext.current
     var allFiles by remember { mutableStateOf(hasAllFiles()) }
     LifecycleResumeEffect(Unit) {
@@ -84,6 +84,29 @@ fun SettingsScreen(onBack: () -> Unit) {
                         ThemeState.dynamic = it
                     }
                 }
+            }
+            item {
+                Group("Библиотека")
+                ListItem(
+                    headlineContent = { Text("Папки и файлы") },
+                    supportingContent = { Text("Откуда брать музыку и аудиокниги") },
+                    modifier = Modifier.clickable { onSources() },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                )
+            }
+            item {
+                Group("Аудиокниги")
+                SwitchPref("Умный откат после паузы", "Чем дольше пауза, тем дальше назад (3–30 с)", Prefs.bookAutoRewind) { Prefs.bookAutoRewind = it }
+                SwitchPref("Встряхнуть — продлить таймер сна", null, Prefs.bookShake) { Prefs.bookShake = it }
+                SwitchPref("Ночной автотаймер сна", "Включается сам при запуске книги ночью", Prefs.bookNightSleep) { Prefs.bookNightSleep = it }
+                val hours = (18..23).toList() + (0..3).toList()
+                ChoicePref("Ночь начинается в", hours.map { "$it:00" }, hours.indexOf(Prefs.bookNightFrom).coerceAtLeast(0)) { Prefs.bookNightFrom = hours[it] }
+                val ends = (4..10).toList()
+                ChoicePref("Ночь заканчивается в", ends.map { "$it:00" }, ends.indexOf(Prefs.bookNightTo).coerceAtLeast(0)) { Prefs.bookNightTo = ends[it] }
+                val mins = listOf(10, 15, 20, 30, 45, 60)
+                ChoicePref("Длительность ночного таймера", mins.map { "$it мин" }, mins.indexOf(Prefs.bookSleepMinutes).coerceAtLeast(2)) { Prefs.bookSleepMinutes = mins[it] }
+                val sp = listOf(1f, 1.1f, 1.2f, 1.25f, 1.3f, 1.5f, 1.75f, 2f)
+                ChoicePref("Скорость новых книг", sp.map { speedLabel(it) }, sp.indexOf(Prefs.bookDefaultSpeed).coerceAtLeast(0)) { Prefs.bookDefaultSpeed = sp[it] }
             }
             item {
                 Group("Воспроизведение")

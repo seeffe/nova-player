@@ -76,6 +76,31 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        handleBookIntent(intent)
+        if (com.nova.player.data.SourceStore.books().isNotEmpty()) com.nova.player.data.BookStore.rescan()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleBookIntent(intent)
+    }
+
+    private fun handleBookIntent(intent: Intent?) {
+        val id = intent?.getStringExtra(EXTRA_BOOK) ?: return
+        intent.removeExtra(EXTRA_BOOK)
+        val top = vm.stack.last()
+        if (top is Route.BookRoute && top.id == id) return
+        vm.stack.removeAll { it is Route.BookRoute }
+        vm.push(Route.BookRoute(id))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        com.nova.player.player.BookPlayer.saveNow()
+    }
+
+    companion object {
+        const val EXTRA_BOOK = "open_book"
     }
 }
 
@@ -154,7 +179,9 @@ fun MainApp(vm: LibraryViewModel) {
     when (route) {
         Route.Home -> HomeScreen(vm)
         is Route.FolderRoute -> FolderScreen(vm, route)
-        Route.Settings -> SettingsScreen(onBack = { vm.pop() })
+        Route.Settings -> SettingsScreen(onBack = { vm.pop() }, onSources = { vm.push(Route.Sources) })
+        Route.Sources -> SourcesScreen(vm)
+        is Route.BookRoute -> BookScreen(vm, route.id)
     }
 }
 

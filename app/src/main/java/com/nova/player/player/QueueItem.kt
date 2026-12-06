@@ -16,6 +16,8 @@ data class QueueItem(
     val artUri: Uri? = null,
     val isVideo: Boolean = true,
     val size: Long = 0,
+    /** Set for audiobook chapters: progress is kept by BookPlayer, not by the generic history. */
+    val bookId: String? = null,
 )
 
 fun Video.toQueueItem() = QueueItem(uri = uri, title = title, path = path, isVideo = true, size = size)

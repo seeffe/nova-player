@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -98,6 +99,7 @@ import com.nova.player.util.pluralRu
 @Composable
 fun HomeScreen(vm: LibraryViewModel) {
     var showUrl by remember { mutableStateOf(false) }
+    val pickers = rememberSourcePickers(vm)
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -109,8 +111,18 @@ fun HomeScreen(vm: LibraryViewModel) {
                     title = { Text("Nova Player", fontWeight = FontWeight.Bold) },
                     actions = {
                         IconButton(onClick = { vm.searching = true }) { Icon(Icons.Rounded.Search, "Поиск") }
-                        IconButton(onClick = { showUrl = true }) { Icon(Icons.Rounded.Link, "Сетевой поток") }
-                        if (vm.tab != 2) SortButton(vm)
+                        when (vm.tab) {
+                            2 -> {
+                                AddBookMenu(pickers)
+                                BookSortMenu()
+                            }
+                            3 -> Unit
+                            else -> {
+                                if (vm.tab == 0) IconButton(onClick = { showUrl = true }) { Icon(Icons.Rounded.Link, "Сетевой поток") }
+                                if (vm.tab == 1) IconButton(onClick = { vm.push(Route.Sources) }) { Icon(Icons.Rounded.Folder, "Папки и файлы") }
+                                SortButton(vm)
+                            }
+                        }
                         IconButton(onClick = { vm.push(Route.Settings) }) { Icon(Icons.Rounded.Settings, "Настройки") }
                     },
                     scrollBehavior = scroll,
@@ -120,7 +132,7 @@ fun HomeScreen(vm: LibraryViewModel) {
         },
         bottomBar = {
             Column {
-                MiniPlayer()
+                MiniPlayer(onOpenBook = { vm.push(Route.BookRoute(it)) })
                 NavigationBar {
                     NavigationBarItem(
                         selected = vm.tab == 0,
@@ -137,6 +149,12 @@ fun HomeScreen(vm: LibraryViewModel) {
                     NavigationBarItem(
                         selected = vm.tab == 2,
                         onClick = { vm.tab = 2 },
+                        icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, null) },
+                        label = { Text("Книги") },
+                    )
+                    NavigationBarItem(
+                        selected = vm.tab == 3,
+                        onClick = { vm.tab = 3 },
                         icon = { Icon(Icons.Rounded.History, null) },
                         label = { Text("Недавние") },
                     )
@@ -151,6 +169,7 @@ fun HomeScreen(vm: LibraryViewModel) {
                 when (vm.tab) {
                     0 -> VideosTab(vm)
                     1 -> MusicTab(vm)
+                    2 -> BooksTab(vm, pickers)
                     else -> RecentTab(vm)
                 }
             }
@@ -218,7 +237,7 @@ private fun SearchTopBar(vm: LibraryViewModel) {
             TextField(
                 value = vm.query,
                 onValueChange = { vm.query = it },
-                placeholder = { Text("Поиск видео и музыки") },
+                placeholder = { Text("Поиск видео, музыки и книг") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 colors = TextFieldDefaults.colors(
@@ -408,7 +427,7 @@ fun FolderScreen(vm: LibraryViewModel, route: Route.FolderRoute) {
                 },
             )
         },
-        bottomBar = { MiniPlayer() },
+        bottomBar = { MiniPlayer(onOpenBook = { vm.push(Route.BookRoute(it)) }) },
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             if (list.isEmpty()) {
@@ -437,7 +456,7 @@ private fun MusicTab(vm: LibraryViewModel) {
     val np = rememberNowPlaying()
     PullToRefreshBox(isRefreshing = vm.loading, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
         if (audios.isEmpty()) {
-            if (vm.loadedOnce) EmptyState(Icons.Rounded.MusicNote, "Музыка не найдена", "Аудиофайлы с устройства появятся здесь.")
+            if (vm.loadedOnce) EmptyState(Icons.Rounded.MusicNote, "Музыка не найдена", "Аудиофайлы с устройства появятся здесь. Свои папки и файлы можно добавить кнопкой с папкой вверху.")
         } else {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 item(key = "actions") {
@@ -464,7 +483,7 @@ private fun MusicTab(vm: LibraryViewModel) {
                         )
                     }
                 }
-                itemsIndexed(sorted, key = { _, a -> a.id }) { i, a ->
+                itemsIndexed(sorted, key = { _, a -> a.uri.toString() }) { i, a ->
                     AudioRow(a, playing = np.mediaId == a.uri.toString()) {
                         ctx.playQueue(sorted.map { it.toQueueItem() }, i)
                     }
@@ -535,16 +554,34 @@ private fun SearchResults(vm: LibraryViewModel) {
         if (q.isEmpty()) emptyList<Audio>()
         else vm.sortAudios(audios.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.album.contains(q, true) })
     }
+    val books by com.nova.player.data.BookStore.books.collectAsStateWithLifecycle()
+    val br = remember(books, q) { if (q.isEmpty()) emptyList() else books.filter { it.title.contains(q, true) || it.author?.contains(q, true) == true } }
     val actions = rememberVideoActions(vm) { v -> ctx.playQueue(listOf(v.toQueueItem()), 0) }
     if (q.isEmpty()) {
         EmptyState(Icons.Rounded.Search, "Поиск", "Введите название файла, папки, исполнителя или альбома")
         return
     }
-    if (vr.isEmpty() && ar.isEmpty()) {
+    if (vr.isEmpty() && ar.isEmpty() && br.isEmpty()) {
         EmptyState(Icons.Rounded.SearchOff, "Ничего не найдено", "Попробуйте другой запрос")
         return
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        if (br.isNotEmpty()) {
+            item { SectionHeader("Книги · ${br.size}") }
+            items(br, key = { "b${it.id}" }) { b ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.searching = false; vm.query = ""; vm.push(Route.BookRoute(b.id)) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BookCover(b, Modifier.size(52.dp), corner = 10)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        b.author?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                    }
+                }
+            }
+        }
         if (vr.isNotEmpty()) {
             item { SectionHeader("Видео · ${vr.size}") }
             itemsIndexed(vr, key = { _, v -> "v${v.id}" }) { i, v ->
@@ -553,7 +590,7 @@ private fun SearchResults(vm: LibraryViewModel) {
         }
         if (ar.isNotEmpty()) {
             item { SectionHeader("Музыка · ${ar.size}") }
-            itemsIndexed(ar, key = { _, a -> "a${a.id}" }) { i, a ->
+            itemsIndexed(ar, key = { _, a -> "a${a.uri}" }) { i, a ->
                 AudioRow(a, playing = false) { ctx.playQueue(ar.map { it.toQueueItem() }, i) }
             }
         }

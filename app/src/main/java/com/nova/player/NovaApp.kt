@@ -18,6 +18,9 @@ class NovaApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         Prefs.init(this)
         PlaybackHistory.init(this)
+        com.nova.player.data.SourceStore.init()
+        com.nova.player.data.BookStore.init(this)
+        com.nova.player.player.BookPlayer.init(this)
         ThemeState.load()
     }
 

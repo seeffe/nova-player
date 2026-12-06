@@ -466,8 +466,9 @@ fun rememberNowPlaying(): NowPlaying {
 }
 
 @Composable
-fun MiniPlayer(modifier: Modifier = Modifier) {
+fun MiniPlayer(modifier: Modifier = Modifier, onOpenBook: ((String) -> Unit)? = null) {
     val np = rememberNowPlaying()
+    val bookId by com.nova.player.player.BookPlayer.bookId.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val inPip by PlayerHolder.pipActive.collectAsStateWithLifecycle()
     AnimatedVisibility(np.active && !inPip, modifier, enter = expandVertically(), exit = shrinkVertically()) {
@@ -475,14 +476,20 @@ fun MiniPlayer(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { ctx.startActivity(Intent(ctx, PlayerActivity::class.java)) },
+                .clickable {
+                    val b = bookId
+                    if (b != null && onOpenBook != null) onOpenBook(b)
+                    else ctx.startActivity(Intent(ctx, PlayerActivity::class.java))
+                },
         ) {
             Column {
                 Box(Modifier.fillMaxWidth().height(2.dp).background(MaterialTheme.colorScheme.outlineVariant)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(np.progress).background(MaterialTheme.colorScheme.primary))
                 }
                 Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    VideoThumb(
+                    val book = com.nova.player.data.BookStore.book(bookId)
+                    if (book != null) BookCover(book, Modifier.size(44.dp), corner = 8)
+                    else VideoThumb(
                         np.uri,
                         if (np.isVideo) Modifier.width(72.dp).aspectRatio(16f / 9f) else Modifier.size(44.dp),
                         isVideo = np.isVideo,
@@ -497,7 +504,9 @@ fun MiniPlayer(modifier: Modifier = Modifier) {
                     IconButton(onClick = { np.player?.let { Util.handlePlayPauseButtonAction(it) } }) {
                         Icon(if (np.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (np.isPlaying) "Пауза" else "Играть")
                     }
-                    if (np.hasNext) {
+                    if (book != null) {
+                        IconButton(onClick = { com.nova.player.player.BookPlayer.back() }) { Icon(Icons.Rounded.Replay, "Назад") }
+                    } else if (np.hasNext) {
                         IconButton(onClick = { np.player?.seekToNextMediaItem() }) { Icon(Icons.Rounded.SkipNext, "Следующий") }
                     }
                     IconButton(onClick = { PlayerHolder.release() }) { Icon(Icons.Rounded.Close, "Остановить") }
